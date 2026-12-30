@@ -2,6 +2,8 @@
 
 An end-to-end, microservices-based **Computer Vision and 3D LiDAR Road Inspection Platform** combining **YOLOv8s**, **ONNX Runtime**, **ResNet-18**, and **RANSAC + DBSCAN** point-cloud analysis, orchestrated via **NestJS**, **Apache Kafka**, **Docker**, and a **React + TypeScript** telemetry dashboard.
 
+**Live Demo (Vercel):** https://roadpulse-ai-fawn.vercel.app/
+
 ---
 
 ## Architecture
