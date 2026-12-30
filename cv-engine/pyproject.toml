@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roadpulse-cv-engine"
+version = "2.0.0"
+description = "Distributed Computer Vision Inference Engine (YOLOv8, ONNX Runtime, ResNet, LiDAR RANSAC/DBSCAN)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,82 @@
+services:
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: roadpulse-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  cv-engine:
+    build:
+      context: .
+      dockerfile: cv-engine/Dockerfile
+    container_name: roadpulse-cv-engine
+    ports:
+      - "8000:8000"
+    environment:
+      YOLO_WEIGHTS_PATH: /app/best.pt
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cv-worker:
+    build:
+      context: .
+      dockerfile: cv-engine/Dockerfile
+    container_name: roadpulse-cv-worker
+    command: ["python", "-m", "cv_engine.worker.kafka_worker"]
+    environment:
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_RAW_TOPIC: road.frames.raw
+      KAFKA_RESULT_TOPIC: road.detections.completed
+      YOLO_WEIGHTS_PATH: /app/best.pt
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: roadpulse-api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      CV_ENGINE_URL: http://cv-engine:8000
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_RAW_TOPIC: road.frames.raw
+      KAFKA_RESULT_TOPIC: road.detections.completed
+    depends_on:
+      kafka:
+        condition: service_healthy
+      cv-engine:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: roadpulse-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway

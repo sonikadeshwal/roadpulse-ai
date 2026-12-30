@@ -1,0 +1,17 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+ultralytics
+onnxruntime
+opencv-python-headless
+scikit-learn
+pandas
+numpy
+pillow
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+kafka-python-ng
+pytest
+httpx

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+runs/
+artifacts/
+
+# Node / TypeScript
+node_modules/
+dist/
+coverage/
+
+# Environment & OS
+.env
+.DS_Store
